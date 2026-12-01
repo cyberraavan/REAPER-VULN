@@ -1,0 +1,274 @@
+/* REAPER // violet on black, acid-green/amber/red severity accents.
+   Same sidebar+tabs shape as BANSHEE, its own colour identity. */
+
+Screen {
+    background: #000000;
+    color: #b388ff;
+}
+
+* {
+    scrollbar-background: #000000;
+    scrollbar-color: #4a3a5c;
+    scrollbar-color-hover: #b388ff;
+    scrollbar-color-active: #ff2d55;
+    scrollbar-size-vertical: 1;
+}
+
+/* ------------------------------------------------------------- sidebar */
+
+#root {
+    height: 1fr;
+}
+
+#sidebar {
+    width: 46;
+    height: 1fr;
+    padding: 1 2;
+    background: #0a0710;
+    border-right: round #4a3a5c;
+}
+
+#brand {
+    height: 1;
+}
+
+#subbrand {
+    height: 1;
+}
+
+#tagline {
+    height: 1;
+    margin-bottom: 1;
+}
+
+.rule {
+    height: 1;
+    color: #4a3a5c;
+    margin-bottom: 1;
+}
+
+.field-label {
+    height: 1;
+    color: #4a3a5c;
+    margin-top: 1;
+}
+
+Button {
+    min-width: 12;
+    background: #180f24;
+    color: #b388ff;
+    border: tall #b388ff;
+    text-style: bold;
+}
+
+Button:hover {
+    background: #ff2d55;
+    color: #000000;
+    border: tall #ff2d55;
+}
+
+Button:focus {
+    text-style: bold reverse;
+}
+
+#execute {
+    width: 1fr;
+    margin-top: 1;
+}
+
+#sidebar-status {
+    height: 1;
+    margin-top: 1;
+    text-align: center;
+}
+
+Input {
+    background: #000000;
+    color: #b388ff;
+    border: tall #4a3a5c;
+}
+
+Input:focus {
+    border: tall #ff2d55;
+}
+
+Input > .input--placeholder {
+    color: #4a3a5c;
+}
+
+Input > .input--cursor {
+    background: #b388ff;
+    color: #000000;
+}
+
+Checkbox {
+    background: #000000;
+    color: #b388ff;
+    margin-top: 1;
+}
+
+Checkbox:focus {
+    text-style: bold reverse;
+}
+
+Checkbox > .toggle--button {
+    color: #4a3a5c;
+}
+
+Checkbox.-on > .toggle--button {
+    color: #9fef00;
+}
+
+/* Select's own box is height: auto and just wraps SelectCurrent, which
+   draws the real border and label - style that, not Select itself. */
+SelectCurrent {
+    background: #000000;
+    border: tall #4a3a5c;
+    color: #b388ff;
+}
+
+SelectCurrent:focus {
+    border: tall #ff2d55;
+}
+
+SelectCurrent Static#label {
+    color: #b388ff;
+}
+
+SelectCurrent .arrow {
+    color: #4a3a5c;
+}
+
+Select.-expanded SelectCurrent {
+    border: tall #ff2d55;
+}
+
+SelectOverlay {
+    border: tall #4a3a5c;
+    background: #0a0710;
+    color: #b388ff;
+}
+
+SelectOverlay > .option-list--option-highlighted {
+    background: #4a3a5c;
+    color: #b388ff;
+}
+
+/* ---------------------------------------------------------------- main */
+
+#main {
+    width: 1fr;
+    height: 1fr;
+    padding: 0 1;
+}
+
+#views {
+    height: 1fr;
+}
+
+#views ContentSwitcher,
+#views TabPane {
+    height: 1fr;
+    padding: 0;
+}
+
+Tabs {
+    background: #000000;
+}
+
+Tab {
+    color: #4a3a5c;
+}
+
+Tab.-active {
+    color: #b388ff;
+    text-style: bold;
+}
+
+Tab:hover {
+    color: #ff2d55;
+}
+
+Underline > .underline--bar {
+    color: #ff2d55;
+    background: #180f24;
+}
+
+DataTable {
+    height: 1fr;
+    background: #000000;
+    color: #b388ff;
+}
+
+DataTable > .datatable--header {
+    background: #180f24;
+    color: #ff2d55;
+    text-style: bold;
+}
+
+DataTable > .datatable--cursor {
+    background: #b388ff;
+    color: #000000;
+}
+
+DataTable > .datatable--hover {
+    background: #180f24;
+}
+
+#opslog {
+    background: #000000;
+    padding: 0 1;
+}
+
+#status {
+    height: 1;
+    margin-top: 1;
+    padding: 0 1;
+    background: #180f24;
+}
+
+Footer {
+    background: #180f24;
+}
+
+/* ------------------------------------------------------- scope gate */
+
+AuthGate {
+    align: center middle;
+    background: #000000 85%;
+}
+
+#gate {
+    width: 72;
+    height: auto;
+    padding: 1 2;
+    background: #0a0710;
+    border: heavy #ff2d55;
+}
+
+#gate-title {
+    width: 100%;
+    text-align: center;
+    color: #ff2d55;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#gate-body {
+    margin-bottom: 1;
+}
+
+#gate-buttons {
+    height: auto;
+    align: center middle;
+}
+
+#gate-buttons Button {
+    margin: 0 2;
+}
+
+#gate-yes {
+    border: tall #ff2d55;
+    color: #ff2d55;
+    background: #1a0510;
+}
