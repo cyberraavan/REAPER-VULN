@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import html
 import json
+import os
 import re
 import secrets
 import sys
@@ -121,6 +123,26 @@ def make_client(timeout: float, insecure: bool, proxy: str | None = None) -> htt
         verify=not insecure,
         proxy=proxy,
     )
+
+
+HUB_URL = os.environ.get("COVEN_HUB_URL")
+HUB_TOKEN = os.environ.get("COVEN_HUB_TOKEN")
+
+
+async def _push_hub(client: httpx.AsyncClient, path: str, payload: dict) -> None:
+    """Optionally mirror a finding to COVEN's local hub, in real time, in
+    addition to the normal -o file this tool already writes. A complete
+    no-op unless COVEN itself set COVEN_HUB_URL/COVEN_HUB_TOKEN for this
+    process; REAPER works exactly as before when run on its own. The hub
+    being slow, offline, or gone mid-scan must never fail or stall the scan
+    itself, so failures here are swallowed.
+    """
+    if not HUB_URL:
+        return
+    with contextlib.suppress(httpx.HTTPError, asyncio.TimeoutError):
+        await client.post(
+            f"{HUB_URL}{path}", json=payload, headers={"Authorization": f"Bearer {HUB_TOKEN}"}, timeout=2.0
+        )
 
 
 class Scanner:
@@ -551,12 +573,27 @@ def load_specs(args: argparse.Namespace) -> tuple[list[RequestSpec], list[dict]]
 
 
 async def run(args: argparse.Namespace, specs: list[RequestSpec], uploads: list[dict], findings: list[Finding]) -> Scanner:
+    target = args.url or str(args.request or args.curl or args.burp_xml or "")
+    hub_pushes: list[asyncio.Task] = []
+
     def report(finding: Finding) -> None:
         findings.append(finding)
         print(
             f"[{finding.severity.upper():<6}] {finding.kind:<12} {finding.param:<20} {finding.detail}  ({finding.url})",
             flush=True,
         )
+        if HUB_URL:
+            payload = {
+                "target": target,
+                "tool": "reaper",
+                "kind": finding.kind,
+                "severity": finding.severity,
+                "detail": finding.detail,
+                "url": finding.url,
+            }
+            # Fire-and-forget would risk the process exiting before the
+            # request is sent; track it so we can wait for it below instead.
+            hub_pushes.append(asyncio.create_task(_push_hub(client, "/api/findings", payload)))
 
     hosts = {spec.host() for spec in specs}
     if args.upload_url:
@@ -592,6 +629,8 @@ async def run(args: argparse.Namespace, specs: list[RequestSpec], uploads: list[
 
         print(f"[*] running {len(jobs)} test job(s) across {args.concurrency} workers", file=sys.stderr)
         await run_worker_pool(jobs, args.concurrency)
+        if hub_pushes:
+            await asyncio.gather(*hub_pushes)
     return scanner
 
 
