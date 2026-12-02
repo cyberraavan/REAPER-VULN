@@ -113,12 +113,13 @@ class ScopeViolation(httpx.HTTPError):
     """A request attempted to leave the explicitly authorized host(s)."""
 
 
-def make_client(timeout: float, insecure: bool) -> httpx.AsyncClient:
+def make_client(timeout: float, insecure: bool, proxy: str | None = None) -> httpx.AsyncClient:
     return httpx.AsyncClient(
         headers={"User-Agent": USER_AGENT},
         timeout=timeout,
         follow_redirects=False,
         verify=not insecure,
+        proxy=proxy,
     )
 
 
@@ -504,6 +505,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("-o", "--output", type=Path, help="save results as JSON")
     parser.add_argument("-k", "--insecure", action="store_true", help="skip TLS certificate verification")
     parser.add_argument("--authorized", action="store_true", help="confirm you may test this target, skips the prompt")
+    parser.add_argument(
+        "--proxy",
+        help="proxy URL, e.g. http://127.0.0.1:8080 or socks5://127.0.0.1:9050 (for Tor, run it and point "
+        "here; see github.com/cyberraavan/SHROUD to keep its circuit rotating)",
+    )
     args = parser.parse_args(argv)
 
     if not has_target(args):
@@ -561,7 +567,7 @@ async def run(args: argparse.Namespace, specs: list[RequestSpec], uploads: list[
         # only, by construction) fills specs/uploads in once it has a client.
         hosts.add((urlsplit(args.url).hostname or "").lower())
 
-    async with make_client(args.timeout, args.insecure) as client:
+    async with make_client(args.timeout, args.insecure, args.proxy) as client:
         scanner = Scanner(client, args.rate, hosts)
 
         if args.crawl:
