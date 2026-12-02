@@ -1,4 +1,4 @@
-# REAPER
+# REAPER — SQLi / XSS / upload tester
 
 SQL injection, reflected XSS, and file-upload testing for **authorized**
 security testing. Point it at a URL, a saved Burp request, a curl command,

@@ -106,7 +106,7 @@ class AuthGate(ModalScreen[bool]):
 
 
 class Reaper(App):
-    TITLE = "REAPER"
+    TITLE = "REAPER — SQLi/XSS/upload tester"
     CSS_PATH = "reaper.tcss"
     BINDINGS = [
         Binding("ctrl+s", "save_report", "Save report", priority=True),
