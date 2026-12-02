@@ -127,6 +127,13 @@ def make_client(timeout: float, insecure: bool, proxy: str | None = None) -> htt
 
 HUB_URL = os.environ.get("COVEN_HUB_URL")
 HUB_TOKEN = os.environ.get("COVEN_HUB_TOKEN")
+# Set only by COVEN when this run is one step of a chain. COVEN calls REAPER
+# once per WRAITH-found URL (each with its own ?id=1 probe appended), so
+# target below is that one probe URL, not the chain's overall target -
+# without this, every hub push from a chained run would be tagged with
+# whichever single URL REAPER happened to be testing, and COVEN's live view
+# (which filters by the chain's exact target) would never see it.
+HUB_TARGET = os.environ.get("COVEN_HUB_TARGET")
 
 
 async def _push_hub(client: httpx.AsyncClient, path: str, payload: dict) -> None:
@@ -584,7 +591,7 @@ async def run(args: argparse.Namespace, specs: list[RequestSpec], uploads: list[
         )
         if HUB_URL:
             payload = {
-                "target": target,
+                "target": HUB_TARGET or target,
                 "tool": "reaper",
                 "kind": finding.kind,
                 "severity": finding.severity,
